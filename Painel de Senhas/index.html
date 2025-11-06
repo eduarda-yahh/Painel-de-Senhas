@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Atendimento Clínica</title>
+
+    <style>
+      body {
+        margin: 0;
+        background: #e9eef3;
+        font-family: Arial;
+        display: flex;
+        justify-content: center;
+        padding: 40px;
+      }
+      .container {
+        background: white;
+        width: 420px;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+      }
+      h1 {
+        text-align: center;
+        margin-top: 0;
+      }
+      button {
+        width: 100%;
+        margin-top: 8px;
+        padding: 12px;
+        font-size: 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      #btnPreferencial {
+        background: #d63031;
+        color: white;
+      }
+      #btnNormal {
+        background: #0984e3;
+        color: white;
+      }
+      #btnCall {
+        background: #2ecc71;
+        color: white;
+      }
+      .box {
+        background: #f7f7f7;
+        padding: 10px;
+        border-radius: 5px;
+        margin-top: 15px;
+      }
+      .clock {
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Atendimento Clínica</h1>
+      <div class="clock" id="clock">00:00:00</div>
+
+      <button id="btnPreferencial">Gerar Senha Preferencial</button>
+      <button id="btnNormal">Gerar Senha Normal</button>
+      <button id="btnCall">Chamar Próxima Senha</button>
+
+      <div class="box">
+        <h3>Fila de Espera:</h3>
+        <p id="fila">Nenhuma senha ainda</p>
+      </div>
+
+      <div class="box">
+        <h3>Última Senha Chamada:</h3>
+        <p id="ultima">Nenhuma</p>
+      </div>
+    </div>
+
+    <script>
+      let fila = [];
+      let contadorNormal = 1;
+      let contadorPref = 1;
+      let chamadasPreferenciais = 0;
+
+      function atualizarFila() {
+        document.getElementById("fila").innerText =
+          fila.length > 0 ? fila.join(", ") : "Vazia";
+      }
+
+      document.getElementById("btnPreferencial").onclick = () => {
+        fila.push("P" + contadorPref++);
+        atualizarFila();
+      };
+
+      document.getElementById("btnNormal").onclick = () => {
+        // Regra: precisa ter 3 preferenciais antes de um normal
+        if (chamadasPreferenciais < 3) {
+          alert("É necessário atender 3 Preferenciais antes de um Normal.");
+          return;
+        }
+        fila.push("N" + contadorNormal++);
+        atualizarFila();
+      };
+
+      document.getElementById("btnCall").onclick = () => {
+        if (fila.length === 0) return alert("Fila vazia!");
+
+        let chamada = fila.shift();
+        document.getElementById("ultima").innerText = chamada;
+
+        if (chamada.startsWith("P")) chamadasPreferenciais++;
+        else chamadasPreferenciais = 0; // reset após um normal
+
+        atualizarFila();
+      };
+
+      function relogio() {
+        let agora = new Date();
+        document.getElementById("clock").innerText = agora.toLocaleTimeString();
+      }
+      setInterval(relogio, 1000);
+    </script>
+  </body>
+</html>
